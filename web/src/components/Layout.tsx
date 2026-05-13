@@ -7,6 +7,7 @@ const navItems = [
   { to: "/add", label: "+ 录入" },
   { to: "/review", label: "复习模式" },
   { to: "/report", label: "学习报告" },
+  { to: "/graph", label: "知识图谱" },
 ];
 
 export default function Layout() {

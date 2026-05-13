@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -178,6 +179,24 @@ export default function ReportPage() {
             <li key={i}>• {s}</li>
           ))}
         </ul>
+      </section>
+
+      {/* 知识图谱入口 */}
+      <section className="card p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold">🕸️ 知识图谱</h3>
+            <p className="text-sm text-gray-500 mt-1">
+              可视化展示知识点之间的关联关系，直观定位薄弱区域和错因传播链
+            </p>
+          </div>
+          <Link
+            to="/graph"
+            className="px-4 py-2 bg-brand-500 text-white text-sm rounded-lg hover:bg-brand-600 transition"
+          >
+            查看图谱 →
+          </Link>
+        </div>
       </section>
     </div>
   );
