@@ -86,6 +86,9 @@ export default function HomePage() {
                   ))}
                 </div>
                 <p className="text-sm text-gray-800 line-clamp-2">{m.stem}</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  📌 推送理由：{ai.getPushReason(m, user.segment)}
+                </p>
                 {m.aiSummary && (
                   <p className="text-xs text-brand-700 mt-1">💡 {m.aiSummary}</p>
                 )}

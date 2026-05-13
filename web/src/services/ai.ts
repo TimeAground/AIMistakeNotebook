@@ -12,6 +12,8 @@ export interface AIService {
   rankForPush(items: MistakeItem[], segment: UserSegment): Promise<MistakeItem[]>;
   /** 生成变式题（demo 用规则）*/
   generateVariants(item: MistakeItem, n?: number): Promise<MistakeItem["variants"]>;
+  /** 生成推送理由 */
+  getPushReason(item: MistakeItem, segment: UserSegment): string;
 }
 
 export interface ClassifyInput {
@@ -112,6 +114,33 @@ class RuleBasedAIService implements AIService {
     }
     return out;
   }
+
+  getPushReason(item: MistakeItem, segment: UserSegment): string {
+    const reasons: string[] = [];
+
+    // 遗忘曲线
+    if (item.nextReviewAt) {
+      const diff = new Date(item.nextReviewAt).getTime() - Date.now();
+      if (diff <= 24 * 3600 * 1000) reasons.push("遗忘曲线到期");
+    }
+
+    // 掌握度
+    if (item.mastery === "薄弱") reasons.push("掌握度薄弱");
+
+    // 未复习
+    if (item.reviewedCount === 0) reasons.push("录入后从未复习");
+
+    // 分群策略
+    if (segment === "松鼠症型" && item.reviewedCount === 0) {
+      reasons.push("松鼠症型：优先激活沉睡错题");
+    } else if (segment === "刷题型" && item.causes.length >= 2) {
+      reasons.push("刷题型：多重错因需深度归纳");
+    } else if (segment === "精英型" && item.mastery === "薄弱") {
+      reasons.push("精英型：精准补齐弱项");
+    }
+
+    return reasons.length > 0 ? reasons.join(" · ") : "综合排序推荐";
+  }
 }
 
 function delay(ms: number) {
@@ -144,6 +173,8 @@ class LLMAIService implements AIService {
     ruleBased.rankForPush(items, segment);
   generateVariants = (item: MistakeItem, n?: number) =>
     ruleBased.generateVariants(item, n);
+  getPushReason = (item: MistakeItem, segment: UserSegment) =>
+    ruleBased.getPushReason(item, segment);
 }
 
 const ruleBased = new RuleBasedAIService();

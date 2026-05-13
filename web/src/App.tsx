@@ -4,6 +4,7 @@ import HomePage from "./pages/HomePage";
 import MistakesPage from "./pages/MistakesPage";
 import MistakeDetailPage from "./pages/MistakeDetailPage";
 import ReviewPage from "./pages/ReviewPage";
+import AddMistakePage from "./pages/AddMistakePage";
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="mistakes" element={<MistakesPage />} />
         <Route path="mistakes/:id" element={<MistakeDetailPage />} />
         <Route path="review" element={<ReviewPage />} />
+        <Route path="add" element={<AddMistakePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

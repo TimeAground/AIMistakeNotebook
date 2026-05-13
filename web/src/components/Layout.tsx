@@ -4,6 +4,7 @@ import { useStore } from "@/store";
 const navItems = [
   { to: "/", label: "今日复盘", end: true },
   { to: "/mistakes", label: "错题列表" },
+  { to: "/add", label: "+ 录入" },
   { to: "/review", label: "复习模式" },
 ];
 

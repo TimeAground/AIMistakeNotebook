@@ -19,9 +19,9 @@ export default function ReviewPage() {
 
   useEffect(() => {
     ai.rankForPush(mistakes, user.segment).then((ranked) =>
-      setQueue(ranked.slice(0, 5))
+      setQueue(ranked.slice(0, 3))
     );
-  }, []); // eslint-disable-line
+  }, [mistakes, user.segment]);
 
   const finished = queue.length > 0 && idx >= queue.length;
 
