@@ -1,0 +1,170 @@
+import type { MistakeItem, UserProfile } from "@/types";
+
+export const currentUser: UserProfile = {
+  id: "u_001",
+  name: "李同学",
+  segment: "松鼠症型",
+  goldenHour: ["21:00", "22:30"],
+};
+
+const today = new Date();
+const iso = (offsetDays: number, h = 21, m = 30) => {
+  const d = new Date(today);
+  d.setDate(d.getDate() + offsetDays);
+  d.setHours(h, m, 0, 0);
+  return d.toISOString();
+};
+
+export const mockMistakes: MistakeItem[] = [
+  {
+    id: "m_001",
+    subject: "数学",
+    stem: "已知函数 f(x) = x² - 2ax + 3，在区间 [1, +∞) 上单调递增，求 a 的取值范围。",
+    myAnswer: "a ≤ 1",
+    correctAnswer: "a ≤ 1（含端点，需说明对称轴 x = a 与区间关系）",
+    knowledgePoints: [
+      { id: "kp_func_mono", name: "二次函数单调性", subject: "数学" },
+      { id: "kp_param", name: "含参数讨论", subject: "数学" },
+    ],
+    causes: ["概念不清", "逻辑漏洞"],
+    mastery: "薄弱",
+    source: "拍照",
+    ocrConfidence: 0.92,
+    createdAt: iso(-2, 21, 24),
+    reviewedCount: 0,
+    nextReviewAt: iso(0, 21, 30),
+    aiSummary:
+      "你在【二次函数单调性】上反复丢分（近 30 天 4 次）。本题关键是把单调区间问题转化为对称轴位置 x=a 与给定区间的关系，而非直接代入端点。",
+  },
+  {
+    id: "m_002",
+    subject: "物理",
+    stem: "一物体从斜面顶端由静止滑下，斜面倾角 30°，动摩擦因数 0.2，求加速度。",
+    myAnswer: "a = g·sin30° = 4.9 m/s²",
+    correctAnswer: "a = g(sin30° - μcos30°) ≈ 3.2 m/s²",
+    knowledgePoints: [
+      { id: "kp_newton", name: "牛顿第二定律", subject: "物理" },
+      { id: "kp_friction", name: "摩擦力分析", subject: "物理" },
+    ],
+    causes: ["审题失误", "知识遗忘"],
+    mastery: "一般",
+    source: "拍照",
+    ocrConfidence: 0.71,
+    createdAt: iso(-1, 22, 5),
+    reviewedCount: 1,
+    lastReviewedAt: iso(0, 9, 0),
+    nextReviewAt: iso(1, 21, 30),
+    aiSummary:
+      "漏掉了摩擦力。建议下次受力分析先画隔离体，逐项列出重力、支持力、摩擦力，再沿斜面方向投影。",
+  },
+  {
+    id: "m_003",
+    subject: "数学",
+    stem: "求 lim(x→0) (sin3x) / x 的值。",
+    myAnswer: "1",
+    correctAnswer: "3",
+    knowledgePoints: [
+      { id: "kp_limit", name: "重要极限", subject: "数学" },
+    ],
+    causes: ["计算粗心", "方法缺失"],
+    mastery: "薄弱",
+    source: "手动",
+    createdAt: iso(-3, 21, 12),
+    reviewedCount: 0,
+    nextReviewAt: iso(0, 21, 35),
+    aiSummary: "套用 lim(sinx/x)=1 时未做变量替换，错过 3 这个系数。",
+  },
+  {
+    id: "m_004",
+    subject: "化学",
+    stem: "下列反应属于氧化还原反应的是？A. NaOH+HCl  B. Fe+CuSO₄  C. CaCO₃→CaO+CO₂  D. NaCl+AgNO₃",
+    myAnswer: "C",
+    correctAnswer: "B",
+    knowledgePoints: [
+      { id: "kp_redox", name: "氧化还原反应判定", subject: "化学" },
+    ],
+    causes: ["概念不清"],
+    mastery: "一般",
+    source: "拍照",
+    ocrConfidence: 0.88,
+    createdAt: iso(-5, 20, 50),
+    reviewedCount: 2,
+    lastReviewedAt: iso(-1, 21, 30),
+    nextReviewAt: iso(2, 21, 30),
+    aiSummary: "氧化还原反应的判据是【元素化合价是否变化】，不是产物形态变化。",
+  },
+  {
+    id: "m_005",
+    subject: "英语",
+    stem: "Choose the correct one: He ____ to Beijing twice this year.",
+    myAnswer: "went",
+    correctAnswer: "has been",
+    knowledgePoints: [
+      { id: "kp_perfect", name: "现在完成时", subject: "英语" },
+    ],
+    causes: ["知识遗忘"],
+    mastery: "一般",
+    source: "手动",
+    createdAt: iso(-4, 21, 40),
+    reviewedCount: 1,
+    lastReviewedAt: iso(-1, 21, 0),
+    nextReviewAt: iso(3, 21, 30),
+    aiSummary: "this year 暗示与现在相关 → 现在完成时。be 的完成时常用 has been。",
+  },
+  {
+    id: "m_006",
+    subject: "数学",
+    stem: "解方程 |2x - 1| = 5。",
+    myAnswer: "x = 3",
+    correctAnswer: "x = 3 或 x = -2",
+    knowledgePoints: [
+      { id: "kp_abs", name: "绝对值方程", subject: "数学" },
+    ],
+    causes: ["方法缺失", "逻辑漏洞"],
+    mastery: "薄弱",
+    source: "拍照",
+    ocrConfidence: 0.65,
+    createdAt: iso(-1, 22, 18),
+    reviewedCount: 0,
+    nextReviewAt: iso(0, 21, 40),
+    aiSummary: "绝对值方程一定要分两种情况讨论，漏掉负值解。",
+  },
+  {
+    id: "m_007",
+    subject: "物理",
+    stem: "电场力做功与路径无关，下列说法正确的是？",
+    myAnswer: "电场力做功与路径有关",
+    correctAnswer: "电场力做功与路径无关，仅与起末位置有关",
+    knowledgePoints: [
+      { id: "kp_efield", name: "电场力做功", subject: "物理" },
+    ],
+    causes: ["概念不清"],
+    mastery: "薄弱",
+    source: "导入",
+    createdAt: iso(-6, 19, 30),
+    reviewedCount: 3,
+    lastReviewedAt: iso(-2, 21, 30),
+    nextReviewAt: iso(1, 21, 30),
+    aiSummary: "静电力是保守力，做功只取决于始末位置。",
+  },
+  {
+    id: "m_008",
+    subject: "数学",
+    stem: "函数 f(x)=x³-3x 的极值点是？",
+    myAnswer: "x=1",
+    correctAnswer: "x=1（极小值）和 x=-1（极大值）",
+    knowledgePoints: [
+      { id: "kp_func_mono", name: "二次函数单调性", subject: "数学" },
+      { id: "kp_extreme", name: "导数与极值", subject: "数学" },
+    ],
+    causes: ["逻辑漏洞", "方法缺失"],
+    mastery: "薄弱",
+    source: "拍照",
+    ocrConfidence: 0.81,
+    createdAt: iso(-7, 21, 50),
+    reviewedCount: 1,
+    lastReviewedAt: iso(-3, 21, 0),
+    nextReviewAt: iso(0, 21, 45),
+    aiSummary: "求导后 f'(x)=3x²-3=0 得两个临界点，要全部检验，不能只取一个。",
+  },
+];
