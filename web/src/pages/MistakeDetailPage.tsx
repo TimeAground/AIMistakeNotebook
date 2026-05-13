@@ -11,6 +11,10 @@ export default function MistakeDetailPage() {
   const upsert = useStore((s) => s.upsert);
   const [variants, setVariants] = useState<MistakeItem["variants"]>([]);
   const [reAnalyzing, setReAnalyzing] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editStem, setEditStem] = useState("");
+  const [editMyAnswer, setEditMyAnswer] = useState("");
+  const [editCorrectAnswer, setEditCorrectAnswer] = useState("");
 
   useEffect(() => {
     if (!item) return;
@@ -19,7 +23,6 @@ export default function MistakeDetailPage() {
     } else {
       ai.generateVariants(item, 2).then((vs) => {
         setVariants(vs);
-        // 持久化变式题，避免每次重新生成
         if (vs?.length) upsert({ ...item, variants: vs });
       });
     }
@@ -32,6 +35,39 @@ export default function MistakeDetailPage() {
       </div>
     );
   }
+
+  const isOcrLow =
+    item.ocrConfidence !== undefined && item.ocrConfidence < 0.75;
+
+  const startEdit = () => {
+    setEditStem(item.stem);
+    setEditMyAnswer(item.myAnswer);
+    setEditCorrectAnswer(item.correctAnswer);
+    setEditing(true);
+  };
+
+  const saveEdit = async () => {
+    const updated = {
+      ...item,
+      stem: editStem.trim() || item.stem,
+      myAnswer: editMyAnswer.trim() || item.myAnswer,
+      correctAnswer: editCorrectAnswer.trim() || item.correctAnswer,
+      ocrConfidence: 1, // 人工校对后置信度设为 100%
+    };
+    // 校对后自动重新归纳
+    const res = await ai.classifyCauses({
+      stem: updated.stem,
+      myAnswer: updated.myAnswer,
+      correctAnswer: updated.correctAnswer,
+      subject: updated.subject,
+    });
+    upsert({
+      ...updated,
+      causes: res.causes,
+      aiSummary: res.summary,
+    });
+    setEditing(false);
+  };
 
   const handleReclassify = async () => {
     setReAnalyzing(true);
@@ -65,21 +101,84 @@ export default function MistakeDetailPage() {
           </span>
         </div>
 
-        <div>
-          <div className="text-xs text-gray-500 mb-1">题干</div>
-          <p className="text-sm">{item.stem}</p>
-        </div>
+        {/* OCR 低置信度告警 */}
+        {isOcrLow && !editing && (
+          <div className="flex items-center gap-2 rounded-lg bg-orange-50 border border-orange-200 p-3">
+            <span className="text-orange-500 text-sm">
+              ⚠ OCR 置信度较低（{Math.round(item.ocrConfidence! * 100)}%），识别结果可能有误
+            </span>
+            <button onClick={startEdit} className="ml-auto btn text-xs bg-orange-100 text-orange-700 hover:bg-orange-200">
+              一键校对
+            </button>
+          </div>
+        )}
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-red-50 p-3">
-            <div className="text-xs text-red-600 mb-1">我的作答</div>
-            <p className="text-sm">{item.myAnswer}</p>
+        {editing ? (
+          /* 内联编辑模式 */
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs text-gray-500 mb-1 block">题干（可修改）</label>
+              <textarea
+                value={editStem}
+                onChange={(e) => setEditStem(e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-brand-200 focus:outline-none focus:ring-2 focus:ring-brand-100 resize-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-red-500 mb-1 block">我的作答</label>
+                <textarea
+                  value={editMyAnswer}
+                  onChange={(e) => setEditMyAnswer(e.target.value)}
+                  rows={2}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-red-200 focus:outline-none focus:ring-2 focus:ring-red-100 resize-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-green-500 mb-1 block">正确答案</label>
+                <textarea
+                  value={editCorrectAnswer}
+                  onChange={(e) => setEditCorrectAnswer(e.target.value)}
+                  rows={2}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-green-200 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2 justify-end">
+              <button onClick={() => setEditing(false)} className="btn-ghost text-xs">
+                取消
+              </button>
+              <button onClick={saveEdit} className="btn-primary text-xs">
+                保存并重新归纳
+              </button>
+            </div>
           </div>
-          <div className="rounded-lg bg-green-50 p-3">
-            <div className="text-xs text-green-600 mb-1">正确答案</div>
-            <p className="text-sm">{item.correctAnswer}</p>
-          </div>
-        </div>
+        ) : (
+          /* 只读展示 */
+          <>
+            <div className="flex items-center justify-between">
+              <div className="text-xs text-gray-500">题干</div>
+              {!isOcrLow && (
+                <button onClick={startEdit} className="text-xs text-brand-600 hover:underline">
+                  编辑
+                </button>
+              )}
+            </div>
+            <p className="text-sm">{item.stem}</p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg bg-red-50 p-3">
+                <div className="text-xs text-red-600 mb-1">我的作答</div>
+                <p className="text-sm">{item.myAnswer}</p>
+              </div>
+              <div className="rounded-lg bg-green-50 p-3">
+                <div className="text-xs text-green-600 mb-1">正确答案</div>
+                <p className="text-sm">{item.correctAnswer}</p>
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="text-xs text-gray-500">
           知识点：{item.knowledgePoints.map((k) => k.name).join(" / ")}

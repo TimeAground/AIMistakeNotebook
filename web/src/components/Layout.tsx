@@ -6,6 +6,7 @@ const navItems = [
   { to: "/mistakes", label: "错题列表" },
   { to: "/add", label: "+ 录入" },
   { to: "/review", label: "复习模式" },
+  { to: "/report", label: "学习报告" },
 ];
 
 export default function Layout() {
