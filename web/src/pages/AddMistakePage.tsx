@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { ai } from "@/services/ai";
@@ -24,6 +24,18 @@ export default function AddMistakePage() {
   } | null>(null);
 
   const canSubmit = stem.trim() && myAnswer.trim() && correctAnswer.trim();
+  const autoTriggered = useRef(false);
+
+  // 三个字段都填写后自动触发 AI 归纳
+  useEffect(() => {
+    if (canSubmit && !result && !loading && !autoTriggered.current) {
+      autoTriggered.current = true;
+      handleClassify();
+    }
+    if (!canSubmit) {
+      autoTriggered.current = false;
+    }
+  }, [canSubmit]); // eslint-disable-line
 
   const handleClassify = async () => {
     if (!canSubmit) return;
@@ -58,7 +70,7 @@ export default function AddMistakePage() {
       causes: result.causes,
       mastery: "薄弱",
       source,
-      ocrConfidence: source === "拍照" ? 0.75 + Math.random() * 0.2 : undefined,
+      ocrConfidence: source === "拍照" ? 0.6 + Math.random() * 0.35 : undefined,
       createdAt: now.toISOString(),
       reviewedCount: 0,
       nextReviewAt: nextReview.toISOString(),

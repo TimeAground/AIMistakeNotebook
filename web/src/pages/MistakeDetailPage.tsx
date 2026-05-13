@@ -17,9 +17,13 @@ export default function MistakeDetailPage() {
     if (item.variants?.length) {
       setVariants(item.variants);
     } else {
-      ai.generateVariants(item, 2).then((vs) => setVariants(vs));
+      ai.generateVariants(item, 2).then((vs) => {
+        setVariants(vs);
+        // 持久化变式题，避免每次重新生成
+        if (vs?.length) upsert({ ...item, variants: vs });
+      });
     }
-  }, [item]);
+  }, [item?.id]); // eslint-disable-line
 
   if (!item) {
     return (

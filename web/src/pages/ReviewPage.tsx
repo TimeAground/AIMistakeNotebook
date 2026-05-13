@@ -16,12 +16,17 @@ export default function ReviewPage() {
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [results, setResults] = useState<ReviewResult[]>([]);
+  const [initialized, setInitialized] = useState(false);
 
+  // 仅在首次加载或重置时排序，复习过程中不重排
   useEffect(() => {
-    ai.rankForPush(mistakes, user.segment).then((ranked) =>
-      setQueue(ranked.slice(0, 3))
-    );
-  }, [mistakes, user.segment]);
+    if (!initialized) {
+      ai.rankForPush(mistakes, user.segment).then((ranked) => {
+        setQueue(ranked.slice(0, 3));
+        setInitialized(true);
+      });
+    }
+  }, [initialized, mistakes, user.segment]);
 
   const finished = queue.length > 0 && idx >= queue.length;
 
@@ -53,6 +58,7 @@ export default function ReviewPage() {
               setIdx(0);
               setRevealed(false);
               setResults([]);
+              setInitialized(false);
             }}
             className="btn-ghost"
           >

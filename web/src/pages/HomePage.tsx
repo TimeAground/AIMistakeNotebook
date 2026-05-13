@@ -17,6 +17,15 @@ export default function HomePage() {
 
   const stats = useMemo(() => computeStats(mistakes), [mistakes]);
 
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 6) return "夜深了";
+    if (h < 12) return "上午好";
+    if (h < 14) return "中午好";
+    if (h < 18) return "下午好";
+    return "晚上好";
+  })();
+
   return (
     <div className="space-y-6">
       {/* 顶部欢迎 */}
@@ -24,7 +33,7 @@ export default function HomePage() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-xl font-bold">
-              晚上好，{user.name} 👋
+              {greeting}，{user.name} 👋
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               你最近 7 天新增 {stats.recent7d} 条错题，黄金复习时段{" "}

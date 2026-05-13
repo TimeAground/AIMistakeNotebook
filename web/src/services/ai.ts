@@ -85,8 +85,12 @@ class RuleBasedAIService implements AIService {
     const now = Date.now();
     const score = (m: MistakeItem) => {
       const masteryW = m.mastery === "薄弱" ? 3 : m.mastery === "一般" ? 2 : 1;
+      // 已到期或过期的题目得高分，越过期越紧急
+      const dueTime = m.nextReviewAt ? new Date(m.nextReviewAt).getTime() : 0;
       const due = m.nextReviewAt
-        ? Math.max(0, 1 - Math.abs(new Date(m.nextReviewAt).getTime() - now) / (24 * 3600 * 1000))
+        ? (dueTime <= now
+          ? 1 + Math.min(1, (now - dueTime) / (7 * 24 * 3600 * 1000)) // 过期加分
+          : Math.max(0, 1 - (dueTime - now) / (24 * 3600 * 1000)))   // 未到期衰减
         : 0.3;
       const recency =
         1 - Math.min(1, (now - new Date(m.createdAt).getTime()) / (14 * 24 * 3600 * 1000));
@@ -153,6 +157,22 @@ function extractHints(stem: string): string[] {
   if (/导数|f'/.test(stem)) hints.push("导数");
   if (/概率|P\(/.test(stem)) hints.push("概率");
   if (/绝对值|\|/.test(stem)) hints.push("绝对值");
+  if (/方程|解/.test(stem)) hints.push("方程");
+  if (/不等式|>|<|≥|≤/.test(stem)) hints.push("不等式");
+  if (/向量|a⃗|b⃗/.test(stem)) hints.push("向量");
+  if (/数列|aₙ|通项/.test(stem)) hints.push("数列");
+  if (/三角|sin|cos|tan/.test(stem)) hints.push("三角函数");
+  if (/集合|∩|∪|⊂/.test(stem)) hints.push("集合");
+  if (/对数|log|ln/.test(stem)) hints.push("对数");
+  if (/极限|lim/.test(stem)) hints.push("极限");
+  if (/力|加速度|速度|牛顿/.test(stem)) hints.push("力学");
+  if (/电|电阻|电场|电路/.test(stem)) hints.push("电学");
+  if (/折射|光|反射/.test(stem)) hints.push("光学");
+  if (/反应|化合|氧化/.test(stem)) hints.push("化学反应");
+  if (/时态|完成时|过去|现在/.test(stem)) hints.push("时态");
+  if (/倒装|从句|定语/.test(stem)) hints.push("语法");
+  if (/诗|词|文言/.test(stem)) hints.push("古诗文");
+  if (/语病|病句/.test(stem)) hints.push("病句");
   return hints;
 }
 

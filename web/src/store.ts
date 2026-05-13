@@ -24,8 +24,8 @@ export const useStore = create<State>((set) => ({
     set((s) => ({
       mistakes: s.mistakes.map((m) => {
         if (m.id !== id) return m;
-        // 简化遗忘曲线：答对 → 间隔翻倍；答错 → 1 天后再来
-        const base = correct ? Math.max(1, m.reviewedCount + 1) * 2 : 1;
+        // 遗忘曲线：答对 → 间隔指数翻倍(1,2,4,8...)；答错 → 1 天后再来
+        const base = correct ? Math.pow(2, m.reviewedCount) : 1;
         const next = new Date();
         next.setDate(next.getDate() + base);
         return {
